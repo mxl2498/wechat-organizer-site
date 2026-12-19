@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>微信文件整理助手 · 本地文件自动归档</title>
+<meta name="description" content="微信文件整理助手：只读本机微信数据，把客户发来的文件自动复制归档，并可交给夸克扫描王处理。完全本地运行，不收集任何数据。仅供学习交流。">
+<meta property="og:title" content="微信文件整理助手 · 本地文件自动归档">
+<meta property="og:description" content="只读本机微信数据，把顾客发来的文件自己归好类。完全本地运行，不收集任何数据。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230052D9'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif'%3E整%3C/text%3E%3C/svg%3E">
+<style>
+:root{--brand:#0052D9;--brand2:#366EF4;--ink:#181B23;--sub:#5A6478;--line:#E6EBF2;--bg:#F5F8FC;--card:#FFF;--ok:#0A7A43;--okbg:#EAF9F0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{height:64px;display:flex;align-items:center;gap:32px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:.2px}
+.logo i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff;display:grid;place-items:center;font-style:normal;font-size:14px}
+.nav .links{display:flex;gap:26px;margin-left:auto;color:var(--sub);font-size:14px}
+.nav .links a:hover{color:var(--brand)}
+.nav .gh{border:1px solid var(--line);border-radius:8px;padding:6px 14px;font-size:13px;color:var(--sub);white-space:nowrap}
+.nav .gh:hover{border-color:var(--brand);color:var(--brand)}
+.hero{background:linear-gradient(180deg,#EDF3FF 0%,#F5F8FC 100%);border-bottom:1px solid var(--line)}
+.hero .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:72px 0 80px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #D6E3FF;color:var(--brand);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
+.eyebrow em{font-style:normal;background:var(--okbg);color:var(--ok);border-radius:999px;padding:1px 8px;font-size:12px}
+h1{font-size:44px;line-height:1.28;margin:22px 0 16px;letter-spacing:-.5px}
+h1 span{color:var(--brand)}
+.lead{font-size:17px;color:var(--sub);max-width:520px;margin:0 0 30px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 24px;border-radius:8px;font-size:15px;font-weight:600;transition:.2s;border:1px solid transparent}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(0,82,217,.18)}
+.btn.primary:hover{background:#0043B3;transform:translateY(-1px)}
+.btn.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--brand);color:var(--brand)}
+.btn.sm{height:40px;padding:0 18px;font-size:14px}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.badge{font-size:12px;color:var(--sub);background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:6px;padding:5px 10px}
+.mock{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 48px rgba(24,48,96,.10);overflow:hidden}
+.mock .bar{height:38px;border-bottom:1px solid var(--line);background:#FAFCFF;display:flex;align-items:center;gap:6px;padding:0 14px}
+.mock .bar i{width:9px;height:9px;border-radius:50%;background:#E3E9F2;display:block}
+.mock .body{padding:20px}
+.mock .row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed #EEF2F8;font-size:13px}
+.mock .row:last-child{border:0}
+.mock .row b{color:var(--ok);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--brand2);flex:0 0 auto}
+.dim{color:#8792A6}
+.tree{margin-top:14px;background:#F7F9FD;border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-family:Consolas,"Courier New",monospace;font-size:12.5px;color:#3E4A60;line-height:1.9;white-space:pre-wrap}
+section{padding:72px 0}
+.sec-head{text-align:center;max-width:660px;margin:0 auto 44px}
+.sec-head h2{font-size:30px;margin:0 0 12px;letter-spacing:-.3px}
+.sec-head p{color:var(--sub);margin:0;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px 24px;transition:.2s}
+.card:hover{border-color:#C6D8FF;box-shadow:0 10px 28px rgba(24,48,96,.07);transform:translateY(-2px)}
+.card .ico{width:40px;height:40px;border-radius:10px;background:#EDF3FF;display:grid;place-items:center;margin-bottom:18px}
+.card .ico svg{width:21px;height:21px;stroke:var(--brand);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.card h3{font-size:17px;margin:0 0 8px}
+.card p{margin:0;color:var(--sub);font-size:14px}
+.card .tag{display:inline-block;background:var(--okbg);color:var(--ok);border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:600;margin-left:6px;vertical-align:2px}
+.flow{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.flow .steps{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:center;gap:12px}
+.step{background:#F8FAFE;border:1px solid var(--line);border-radius:12px;padding:24px;text-align:center}
+.step b{display:block;font-size:16px;margin-bottom:6px}
+.step span{font-size:13px;color:var(--sub)}
+.arrow{text-align:center;color:#A9BBD9;font-size:22px}
+.note{text-align:center;color:var(--brand);font-size:14px;margin-top:24px;font-weight:600}
+/* 扫描王专区 */
+.scan{background:linear-gradient(180deg,#F5F8FC,#EDF3FF);border-bottom:1px solid var(--line)}
+.scan .steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.scan .sbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 20px;position:relative;display:flex;flex-direction:column}
+.scan .sbox .n{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;margin-bottom:12px}
+.scan .sbox b{display:block;font-size:15.5px;margin-bottom:6px}
+.scan .sbox span{font-size:13.5px;color:var(--sub)}
+.scan .sbox .mine{display:inline-block;align-self:flex-start;margin-top:auto;padding-top:10px;font-size:11.5px;border-radius:999px;padding:2px 9px;background:#EDF3FF;color:var(--brand);font-weight:600}
+.scan .sbox .you{display:inline-block;align-self:flex-start;margin-top:auto;padding-top:10px;font-size:11.5px;border-radius:999px;padding:2px 9px;background:#FFF4E5;color:#B26A00;font-weight:600}
+.scan .tips{margin-top:22px;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:12px;padding:18px 22px;font-size:13.5px;color:var(--sub)}
+.scan .tips b{color:var(--ink)}
+/* 截图 */
+.shotgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.shotgrid figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:.2s}
+.shotgrid figure:hover{box-shadow:0 14px 34px rgba(24,48,96,.10);transform:translateY(-2px)}
+.shotgrid img{display:block;width:100%;height:auto;cursor:zoom-in;border-bottom:1px solid var(--line)}
+.shotgrid figcaption{padding:14px 18px 16px}
+.shotgrid b{display:block;font-size:15px;margin-bottom:4px}
+.shotgrid span{color:var(--sub);font-size:13px}
+.shotgrid .wide{grid-column:1 / -1}
+.lb{position:fixed;inset:0;z-index:99;background:rgba(10,16,28,.86);display:none;align-items:center;justify-content:center;padding:28px;cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.privacy{background:linear-gradient(180deg,#F5F8FC,#EDF3FF)}
+.privacy .cards{grid-template-columns:repeat(4,1fr)}
+.privacy .card{background:rgba(255,255,255,.9)}
+.privacy .card h3{font-size:16px}
+/* 授权 */
+.lic{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lic .grid2{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:start}
+.lic .plan{background:#F8FAFE;border:1px solid var(--line);border-radius:14px;padding:28px}
+.lic .price{font-size:40px;font-weight:800;color:var(--brand);line-height:1.1}
+.lic .price small{font-size:15px;font-weight:600;color:var(--sub);margin-left:6px}
+.lic ul{margin:18px 0 0;padding:0;list-style:none}
+.lic li{padding:8px 0 8px 26px;position:relative;font-size:14.5px;color:var(--sub);border-bottom:1px dashed #E9EEF6}
+.lic li:last-child{border:0}
+.lic li::before{content:"";position:absolute;left:4px;top:15px;width:7px;height:7px;border-radius:50%;background:var(--brand2)}
+.lic li b{color:var(--ink)}
+.lic .pay{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;text-align:center}
+.lic .pay h3{margin:0 0 6px;font-size:17px}
+.lic .pay p{margin:0 0 16px;color:var(--sub);font-size:13.5px}
+.lic .qrs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lic .qr{border:1px solid var(--line);border-radius:10px;padding:12px;background:#FAFCFF}
+.lic .qr img{width:100%;max-width:190px;height:auto;display:block;margin:0 auto 8px;cursor:zoom-in;border-radius:6px}
+.lic .qr span{font-size:12.5px;color:var(--sub)}
+.lic .fine{margin-top:14px;font-size:12.5px;color:#8792A6;text-align:left}
+/* 下载 */
+.download .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:38px;display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center;box-shadow:0 12px 36px rgba(24,48,96,.06)}
+.download h2{margin:0 0 8px;font-size:26px}
+.download p{margin:0;color:var(--sub);font-size:14px}
+.meta{display:flex;gap:22px;flex-wrap:wrap;margin-top:22px}
+.meta div{min-width:82px}
+.meta b{display:block;font-size:15px;margin-top:3px;white-space:nowrap}
+.meta span{font-size:12px;color:#8792A6}
+.fine{margin-top:18px;font-size:12.5px;color:#8792A6}
+.faq .item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin-bottom:12px}
+.faq .item b{display:block;font-size:15px;margin-bottom:6px}
+.faq .item p{margin:0;color:var(--sub);font-size:14px}
+.faq .item code{background:#F2F5FA;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-family:Consolas,monospace;font-size:13px}
+footer{background:#0F1B2D;color:#A8B6CC;padding:44px 0 36px;font-size:13px}
+footer .fg{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap}
+footer b{color:#fff;display:block;margin-bottom:10px;font-size:14px}
+footer a{color:#C6D8FF}
+footer a:hover{text-decoration:underline}
+.disc{margin-top:28px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);line-height:1.9}
+@media(max-width:900px){
+  .hero .grid{grid-template-columns:1fr;gap:36px;padding:52px 0}
+  h1{font-size:34px}
+  .cards,.privacy .cards{grid-template-columns:repeat(2,1fr)}
+  .scan .steps4{grid-template-columns:repeat(2,1fr)}
+  .flow .steps{grid-template-columns:1fr;gap:8px}
+  .arrow{transform:rotate(90deg)}
+  .download .box,.lic .grid2{grid-template-columns:1fr}
+  .nav .links{display:none}
+}
+@media(max-width:600px){
+  .cards,.privacy .cards,.scan .steps4{grid-template-columns:1fr}
+  section{padding:52px 0}.wrap{padding:0 18px}
+  .lic .qrs{grid-template-columns:1fr}
+  .download .box{padding:26px 20px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo"><i>整</i>微信文件整理助手</div>
+    <div class="links">
+      <a href="#features">功能</a><a href="#scan">扫描王</a><a href="#shots">截图</a><a href="#lic">授权</a><a href="#privacy">隐私</a><a href="#download">下载</a><a href="#faq">常见问题</a>
+    </div>
+    <a class="gh" href="GUIDE.txt" target="_blank" rel="noopener">使用说明</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap grid">
+    <div>
+      <span class="eyebrow">Windows 桌面工具 <em id="heroVer">v0.3.1</em></span>
+      <h1>顾客发来的文件，<br><span>自己归好类</span></h1>
+      <p class="lead">只读本机微信数据，把文件、图片自动复制归档到「日期 / 联系人」目录；网页版文件传输助手也能自动接收。要扫描件时，框选后直接送进夸克扫描王处理。不用手动翻聊天记录，不用一个个另存为。</p>
+      <div class="cta">
+        <a class="btn primary" href="#download">下载 Windows 版</a>
+        <a class="btn ghost" href="#privacy">先看隐私说明</a>
+      </div>
+      <div class="badges">
+        <span class="badge">仅供学习交流</span><span class="badge">完全本地运行</span>
+        <span class="badge">不收集任何数据</span><span class="badge">不保证任何效果</span>
+      </div>
+    </div>
+    <div class="mock">
+      <div class="bar"><i></i><i></i><i></i><span class="dim" style="font-size:12px;margin-left:8px">归档预览</span></div>
+      <div class="body">
+        <div class="row"><span class="dot"></span>实时接收<b>已开</b><span class="dim" style="margin-left:auto">刚刚收到 2 个文件</span></div>
+        <div class="row"><span class="dot"></span>自动归档<b>已开</b><span class="dim" style="margin-left:auto">只复制，不移动</span></div>
+        <div class="row"><span class="dot"></span>夸克扫描王<b>已就绪</b><span class="dim" style="margin-left:auto">框选即可处理</span></div>
+        <div class="tree">D:\归档位置\
+└─ 2026年12月19日\
+   ├─ 去看一片花海\  报价单.pdf
+   ├─ 张掖花海广告\  喷绘图.png
+   └─ 传输助手\      手机传来的文件.pdf</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head"><h2>把重复的手工活交给它</h2><p>从接收到归档、预览、打印、扫描，一条链路做完，全程不需要改动微信里的任何文件。</p></div>
+    <div class="cards">
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/><path d="M3 7V5a2 2 0 012-2h4l2 2"/></svg></div><h3>自动归档</h3><p>按「日期 / 联系人」两级目录复制文件，重名自动加序号，已有台账不重复复制。</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>实时接收</h3><p>监听微信数据变化，新消息一到就增量处理，不用每次全量扫描历史。</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H4z"/><path d="M8 20h8M12 16v4"/></svg></div><h3>网页传输助手</h3><p>手机扫码传文件到电脑，自动下载到接收夹并归档；重启重新扫码，用完即清。</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><h3>预览与打印</h3><p>收件箱按日期或联系人分组，支持图片缩放旋转、PDF 预览与系统打印。</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></div><h3>多图合并 PDF</h3><p>把选中的图片或文档合并成一份 A4 PDF，方便一次性出纸。</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div><h3>夸克扫描王<span class="tag">新</span></h3><p>框选文件后一键送进扫描王网页版，自动上传；处理完的 PDF 自动存回你的归档位置。</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>本地处理</h3><p>解密、索引、归档、预览全部在本机完成，没有后台服务，不上传任何内容。</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg></div><h3>两种视图</h3><p>卡片、列表、瀑布流三种看法，按客户筛选只显示你想看的人。</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><h3>格式筛选</h3><p>默认只显示常见办公与设计格式，exe、bat 等其他格式照样归档，只是不占版面。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="scan" class="scan">
+  <div class="wrap">
+    <div class="sec-head"><h2>扫描件处理，交给夸克扫描王</h2><p>需要把客户发来的照片、截图变成干净的扫描件时，不用再手动导出再上传。框选文件，剩下的它替你跑完。</p></div>
+    <div class="steps4">
+      <div class="sbox"><div class="n">1</div><b>框选文件</b><span>在收件箱里选中要处理的图片或 PDF，可以一次框选多个。</span><div class="mine">程序自动完成</div></div>
+      <div class="sbox"><div class="n">2</div><b>自动上传</b><span>点「扫描王处理」，程序打开扫描王网页版，把文件直接送进去。加密图片自动解密，文档自动转 PDF。</span><div class="mine">程序自动完成</div></div>
+      <div class="sbox"><div class="n">3</div><b>手动处理</b><span>选滤镜、去手写、调顺序这些由你自己在窗口里点，程序不插手。</span><div class="you">你来操作</div></div>
+      <div class="sbox"><div class="n">4</div><b>PDF 存回</b><span>点「下载 PDF」，程序拦下下载，直接存到你的归档位置，同名自动加 (1)(2)。</span><div class="mine">程序自动完成</div></div>
+    </div>
+    <div class="tips">
+      <b>关于登录：</b>用的是夸克扫描王网页版自带的扫码框，用手机扫一次即可，登录状态留在你自己的电脑上，扫一次长期有效。程序不接触你的账号密码，也不保存任何凭据到配置文件。<br>
+      <b>关于文件去向：</b>文件从你的电脑直接上传到你自己的夸克账号，开发者没有中转服务器、看不到你的文件。不使用这个功能时，程序不会与夸克发生任何通信。
+    </div>
+  </div>
+</section>
+
+<section id="shots">
+  <div class="wrap">
+    <div class="sec-head"><h2>界面实拍</h2><p>都是软件真实界面；截图里客户名与文件名均为示例数据，不含任何真实信息。点图可放大。</p></div>
+    <div class="shotgrid" id="shotgrid">
+      <figure><img loading="lazy" src="assets/shots/01-inbox-card.png" alt="收件箱卡片视图"><figcaption><b>收件箱 · 卡片视图</b><span>按「日期 / 客户」分组，缩略图直接看内容</span></figcaption></figure>
+      <figure><img loading="lazy" src="assets/shots/03-inbox-list.png" alt="收件箱列表视图"><figcaption><b>收件箱 · 列表视图</b><span>一行放下文件名、客户、大小、时间与四个操作</span></figcaption></figure>
+      <figure><img loading="lazy" src="assets/shots/02-inbox-waterfall.png" alt="瀑布流排版"><figcaption><b>瀑布流排版</b><span>按图片真实比例错落排布，一屏看更多设计稿</span></figcaption></figure>
+      <figure><img loading="lazy" src="assets/shots/05-filter-chats.png" alt="客户筛选"><figcaption><b>客户筛选</b><span>只显示指定客户，不影响归档，也不影响接收规则</span></figcaption></figure>
+      <figure><img loading="lazy" src="assets/shots/06-license-buy.png" alt="授权购买页"><figcaption><b>授权 · 购买长期版</b><span>微信、支付宝两张收款码独立显示，点击可全屏放大扫码</span></figcaption></figure>
+      <figure class="wide"><img loading="lazy" src="assets/shots/04-settings.png" alt="设置面板"><figcaption><b>设置 · 归档与接收</b><span>归档位置、实时接收、自动归档、格式范围、已归档台账都在这一个面板里</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<div class="lb" id="lb"><img alt=""></div>
+
+<section id="flow" class="flow">
+  <div class="wrap">
+    <div class="sec-head"><h2>工作方式</h2><p>链路很短，也很克制：只读、只复制。</p></div>
+    <div class="steps">
+      <div class="step"><b>本机微信</b><span>只读数据目录与消息记录</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>本机处理</b><span>解密、匹配联系人、生成台账</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>归档位置</b><span>按日期 / 联系人复制文件</span></div>
+    </div>
+    <div class="note">铁律：只复制，绝不移动、删除或改动微信目录中的任何文件。</div>
+  </div>
+</section>
+
+<section id="lic" class="lic">
+  <div class="wrap">
+    <div class="sec-head"><h2>授权方式</h2><p>一次付费、长期有效。不做订阅，不收年费。</p></div>
+    <div class="grid2">
+      <div class="plan">
+        <div class="price">99<small>元 · 长期版</small></div>
+        <ul>
+          <li><b>一次付费，长期有效</b>，不收年费、不用续费</li>
+          <li><b>绑定机器码</b>，一台电脑一个授权，换机可联系作者重发</li>
+          <li><b>先试用 7 天</b>：首次启动可选择「购买长期版」或「试用 7 天」，不做选择不计时</li>
+          <li>试用到期后功能锁定，仅保留「打开已归档文件」与购买入口</li>
+          <li>付款后把<b>机器码</b>或 QQ 号发给作者，核对后发激活码</li>
+        </ul>
+      </div>
+      <div class="pay">
+        <h3>扫码付款</h3>
+        <p>付款请备注机器码或 QQ 号，方便快速核对发码。点击图片可全屏放大。</p>
+        <div class="qrs">
+          <div class="qr"><img loading="lazy" src="assets/donate-wechat.png" alt="微信收款码"><span>微信支付</span></div>
+          <div class="qr"><img loading="lazy" src="assets/donate-alipay.png" alt="支付宝收款码"><span>支付宝</span></div>
+        </div>
+        <div class="fine">作者 QQ：2498137202。付款后直接发消息，工作日看到就回。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="privacy" class="privacy">
+  <div class="wrap">
+    <div class="sec-head"><h2>关于隐私与免责</h2><p>请先读完这四条，再决定是否使用。</p></div>
+    <div class="cards">
+      <div class="card"><h3>数据不会被收集</h3><p>无遥测、无统计、无崩溃上报、无账号体系，不上传文件、文件名、联系人、消息或密钥。</p></div>
+      <div class="card"><h3>完全本地运行</h3><p>除你主动启用的网页传输助手与夸克扫描王外，不连接其他地址；这两项都只在你自己的账号之间流转。</p></div>
+      <div class="card"><h3>会话用完即清</h3><p>数据库密钥不写入磁盘；网页传输助手的会话每次启动清除上一次，也可手动「结束并清除」。</p></div>
+      <div class="card"><h3>不保证任何效果</h3><p>微信版本或网页结构变化都可能使功能失效。仅供学习交流，使用前请自行验证并保留原始文件。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="download" class="download">
+  <div class="wrap">
+    <div class="box">
+      <div>
+        <h2>下载 Windows 版</h2>
+        <p>三个下载源是同一个安装包，任选其一即可。下载后请先阅读随附的使用声明，再决定是否安装。</p>
+        <div class="meta">
+          <div><span>版本</span><b id="ver">v0.3.1</b></div>
+          <div><span>文件</span><b id="file">wechat-organizer_0.3.1_x64-setup.exe</b></div>
+          <div><span>体积</span><b id="size">8.1 MB</b></div>
+          <div><span>发布</span><b id="date">—</b></div>
+          <div><span>授权</span><b>99 元长期版</b></div>
+        </div>
+        <div class="fine">适用 Windows 10 / 11（需 WebView2 Runtime，通常系统自带）；微信 4.x 需正在运行且已登录。未做代码签名，系统可能提示「未知发布者」，点「更多信息 → 仍要运行」即可。绿色版解压即用，无需安装。</div>
+      </div>
+      <div class="cta" style="flex-direction:column;min-width:230px">
+        <a class="btn primary" href="dist/wechat-organizer_0.3.1_x64-setup.exe" download>下载安装包</a>
+        <a class="btn ghost" href="dist/wechat-organizer_0.3.1_portable.zip" download>下载绿色版（免安装）</a>
+        <a class="btn ghost" href="https://wwazx.lanzoul.com/ivgiM4fxd1cj" target="_blank" rel="noopener">蓝奏云镜像（不限速）</a>
+        <a class="btn ghost" href="https://pan.quark.cn/s/8da52ee81079" target="_blank" rel="noopener">夸克网盘镜像</a>
+        <a class="btn ghost" href="GUIDE.txt" target="_blank" rel="noopener">使用说明</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="faq">
+  <div class="wrap">
+    <div class="sec-head"><h2>常见问题</h2></div>
+    <div class="item"><b>需要微信一直开着吗？</b><p>需要。软件从运行中的微信客户端读取数据并获取数据库密钥；微信未运行或未登录时无法读取。</p></div>
+    <div class="item"><b>会不会改动我微信里的文件？</b><p>不会。读取的是副本，归档只做复制，绝不移动、删除或改写微信数据目录。</p></div>
+    <div class="item"><b>扫描王处理需要我做什么？</b><p>框选文件后点「扫描王处理」，程序会自动打开扫描王网页版并上传文件。首次使用在窗口里用手机扫码登录你自己的夸克账号，之后滤镜、去手写、调顺序这些由你自己点，最后点「下载 PDF」，文件会自动存回你的归档位置。</p></div>
+    <div class="item"><b>为什么传输助手每次重启都要重新扫码？</b><p>这是刻意设计：网页传输助手主要给临时传文件的场景使用，会话不做持久化，启动会清除上一次的登录凭据，避免上一位使用者的登录态留在电脑上。扫描王的登录则相反，会长期保留。</p></div>
+    <div class="item"><b>和腾讯是什么关系？</b><p>没有任何关系。这是独立的学习研究项目，未获腾讯授权或认可；微信及相关商标归腾讯公司所有。与夸克亦无关联，扫描王功能只是调用其公开网页版。</p></div>
+    <div class="item"><b>0.3.1 新增了什么？</b><p>新增「夸克扫描王」网页自动化：框选文件后一键送进扫描王，加密图片自动解密、Office 文档自动转 PDF；登录交给网页自带的扫码框，Cookie 存在本机，扫一次长期有效；点「下载 PDF」时自动拦截，直接存到归档位置，同名自动加 (1)(2) 不覆盖；顶栏新增「扫描王窗口」按钮可随时调回处理窗口。同时移除了方向错误的夸克网盘备份功能。</p></div>
+    <div class="item"><b>0.3 版新增了什么？</b><p>新增瀑布流图片排版（对标小红书），保留预览、多选与框选；授权改为 99 元长期版：一次付费、长期有效、绑定机器码、无年费；首次启动可选择「购买长期版」或「试用 7 天」，不做选择不计时；试用到期后功能锁定，仅保留「打开已归档文件」与购买入口；收款码拆成微信 / 支付宝两张独立大图，点击全屏放大扫码；图片显示优先复用归档后的明文副本与持久缩略图；传输助手打开即自动接收，每次都是新一轮。</p></div>
+    <div class="item"><b>遇到问题，怎么把日志发给开发者？</b><p>按 <b>Win + R</b> 输入 <code>%TEMP%</code> 回车，找到 <code>wxo_gui.log</code>；若还有 <code>wxo_gui.log.1</code> 一起发。也可以在软件「设置 → 运行日志」点「打开日志文件」，会自动选中它。日志只保存在本机、软件不会上传，每行带时间戳；里面可能有文件名，介意的话可先打开删掉相关行。请勿发送 <code>wxo_db</code> 文件夹或 <code>%LOCALAPPDATA%\wechat-organizer</code> 目录，那里含解密数据与台账。</p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap fg">
+    <div>
+      <b>微信文件整理助手</b>
+      <div>仅供学习与技术交流使用 · 独立学习研究项目</div>
+      <div style="margin-top:8px">开发者：甘肃张掖花海广告</div>
+      <div>联系作者 QQ：2498137202（一对一答复，有 bug 直接找我）</div>
+      <div style="margin-top:10px"><a href="#download">下载</a> · <a href="GUIDE.txt" target="_blank" rel="noopener">使用说明</a> · <a href="DISCLAIMER.txt" target="_blank" rel="noopener">使用声明</a></div>
+    </div>
+    <div style="max-width:400px"><b>使用声明摘要</b><div>不保证任何效果；你的数据不会被收集；解密、索引、归档、预览、打印完全在本机完成。使用本软件即表示已阅读并同意随附的 DISCLAIMER.txt。</div></div>
+    <div style="text-align:center;min-width:180px">
+      <b>技术支持</b>
+      <div style="font-size:13px;color:var(--sub);line-height:1.9;margin-top:8px">
+        作者 QQ 2498137202<br>工作日看到就回
+      </div>
+    </div>
+  </div>
+  <div class="wrap disc">微信、微信文件传输助手及相关名称与商标归腾讯公司所有。本软件与腾讯公司无任何关联，未获其授权、认可或支持。夸克扫描王及相关名称归其权利人所有，本软件与其无关联。请勿在他人设备或未经许可的数据上使用；因使用方式不当产生的责任由使用者自行承担。</div>
+</footer>
+
+<script>
+(function(){
+  // 截图与收款码点击放大
+  var lb = document.getElementById('lb');
+  var img = lb.querySelector('img');
+  function open(src){ img.src = src; lb.classList.add('on'); }
+  function close(){ lb.classList.remove('on'); img.src = ''; }
+  document.getElementById('shotgrid').addEventListener('click', function(e){
+    if (e.target.tagName === 'IMG') open(e.target.src);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.qr img'), function(el){
+    el.addEventListener('click', function(){ open(el.src); });
+  });
+  lb.addEventListener('click', close);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+
+  // 版本信息：读同目录 version.json，失败就保留页面上的静态值
+  function set(id, v){ var el = document.getElementById(id); if (el && v) el.textContent = v; }
+  try{
+    fetch('version.json', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if (!d) return;
+      if (d.version) { set('ver', 'v' + d.version); set('heroVer', 'v' + d.version); }
+      if (d.published) set('date', new Date(d.published).toLocaleDateString('zh-CN'));
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
